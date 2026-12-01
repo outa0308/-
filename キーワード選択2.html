@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>キーワード観光紹介</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: -20px auto 0;
+            padding: 0 20px;
+        }
+
+        .selection-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            font-size: 1.1rem;
+            color: #0083b0;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 8px;
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag-btn {
+            background-color: #f0f4f8;
+            border: 1px solid #d0d7de;
+            color: #555;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .tag-btn:hover {
+            background-color: #e2e8f0;
+        }
+
+        .tag-btn.active {
+            background-color: #0083b0;
+            color: white;
+            border-color: #0083b0;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0, 131, 176, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .selected-count {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .reset-btn {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: underline;
+        }
+
+        .reset-btn:hover {
+            color: #c53030;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .destination-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #222;
+        }
+
+        .card-location {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .mini-tag {
+            font-size: 0.75rem;
+            background-color: #eef6f9;
+            color: #0083b0;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .card-more {
+            font-size: 0.8rem;
+            color: #0083b0;
+            font-weight: bold;
+            text-align: right;
+            margin-top: auto;
+        }
+
+        .no-result {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>旅先を見つけよう</h1>
+    </header>
+
+    <div class="container">
+        <!-- キーワード選択 -->
+        <div class="selection-card">
+            <div class="category-title">キーワード選択</div>
+            <div class="tag-group">
+                <button class="tag-btn" data-tag="グルメ">グルメ</button>
+                <button class="tag-btn" data-tag="自然">自然</button>
+                <button class="tag-btn" data-tag="温泉">温泉</button>
+                <button class="tag-btn" data-tag="景色">景色</button>
+                <button class="tag-btn" data-tag="城">城</button>
+                <button class="tag-btn" data-tag="買い物">買い物</button>
+                <button class="tag-btn" data-tag="寺">寺</button>
+                <button class="tag-btn" data-tag="神社">神社</button>
+                <button class="tag-btn" data-tag="アクティビティ">アクティビティ</button>
+                <button class="tag-btn" data-tag="文化">文化</button>
+                <button class="tag-btn" data-tag="歴史">歴史</button>
+            </div>
+            <div class="controls">
+                <span class="selected-count" id="selectedCount">選択中: 0個のキーワード</span>
+                <button class="reset-btn" id="resetBtn">選択をリセット</button>
+            </div>
+        </div>
+
+        <!-- 結果表示エリア -->
+        <div class="result-header">
+            <h2>提案する旅行先 (<span id="resultCount">0</span>件)</h2>
+        </div>
+
+        <div class="result-grid" id="resultGrid"></div>
+    </div>
+
+    <script>
+        const destinations = [
+            {
+                id: 1,
+                name: "白浜",
+                location: "和歌山県",
+                desc: "約620メートルにわたって、真っ白でサラサラの石英砂が続く美しいビーチ",
+                tags: ["景色", "自然"],
+                url: "./詳細/メディア演習/shirahama.html"
+            },
+            {
+                id: 2,
+                name: "勝浦",
+                location: "和歌山県",
+                desc: "自然豊かな町",
+                tags: ["自然", "景色", "温泉"],
+                url: ""
+            },
+            {
+                id: 3,
+                name: "那智の滝",
+                location: "和歌山県",
+                desc: "日本三大名瀑の一つ",
+                tags: ["景色", "自然"],
+                url: "./詳細/メディア演習/natinotaki.html"
+            },
+            {
+                id: 4,
+                name: "熊野古道",
+                location: "和歌山県",
+                desc: "世界文化遺産に登録された表参道",
+                tags: ["景色", "自然", "文化", "歴史"],
+                url: "./詳細/メディア演習/kumanokodou.html"
+            },
+            {
+                id: 5,
+                name: "千畳敷",
+                location: "和歌山県",
+                desc: "畳千枚を敷けるほどの広さ",
+                tags: ["景色", "自然"],
+                url: "./詳細/メディア演習/senjoujiki.html"
+            },
+            {
+                id: 7,
+                name: "川湯温泉",
+                location: "和歌山県",
+                desc: "大塔川の河原から湧き出る温泉",
+                tags: ["温泉", "文化"],
+                url: "./詳細/メディア演習/kawayuonsen.html"
+            },
+            {
+                id: 8,
+                name: "とれとれ市場",
+                location: "和歌山県",
+                desc: "西日本最大級の海鮮マーケット",
+                tags: ["グルメ", "買い物"],
+                url: "./詳細/メディア演習/toretoreitiba.html"
+            },
+            {
+                id: 9,
+                name: "姫路城",
+                location: "兵庫県",
+                desc: "日本初の世界文化遺産",
+                tags: ["城", "文化", "歴史"],
+                url: "./詳細/メディア演習/himejijou.html"
+            },
+            {
+                id: 10,
+                name: "有馬温泉",
+                location: "兵庫県",
+                desc: "日本三古湯の温泉",
+                tags: ["温泉"],
+                url: "./詳細/メディア演習/arimaonsen.html"
+            },
+            {
+                id: 11,
+                name: "城崎温泉",
+                location: "兵庫県",
+                desc: "歴史ある温泉街",
+                tags: ["温泉", "文化", "自然"],
+                url: "./詳細/メディア演習/kinosakionsen.html"
+            },
+            {
+                id: 12,
+                name: "生野銀山",
+                location: "兵庫県",
+                desc: "日本有数の歴史ある鉱山跡",
+                tags: ["文化", "景色", "アクティビティ"],
+                url: "./詳細/メディア演習/ikunoginzan.html"
+            },
+            {
+                id: 13,
+                name: "ポートアイランド",
+                location: "兵庫県",
+                desc: "日本初の人口海上都市",
+                tags: ["買い物"],
+                url: "./詳細/メディア演習/po-toairando.html"
+            },
+            {
+                id: 14,
+                name: "淡路島",
+                location: "兵庫県",
+                desc: "瀬戸内海にある離島",
+                tags: ["グルメ", "自然", "景色"],
+                url: "./詳細/兵庫/awajisima.html"
+            },
+            {
+                id: 15,
+                name: "神戸牛",
+                location: "兵庫県",
+                desc: "厳しい品質基準をクリアした牛肉",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/kobebeef.html"
+            },
+            {
+                id: 16,
+                name: "丹波（黒豆）",
+                location: "兵庫県",
+                desc: "日本最大級の大粒の黒大豆",
+                tags: ["グルメ"],
+                url: ""
+            },
+            {
+                id: 17,
+                name: "南京町",
+                location: "兵庫県",
+                desc: "神戸の中華街",
+                tags: ["グルメ", "買い物"],
+                url: "./詳細/兵庫/nankinmati.html"
+            },
+            {
+                id: 18,
+                name: "出石そば",
+                location: "兵庫県",
+                desc: "兵庫県の郷土料理",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/izushisoba.html"
+            },
+            {
+                id: 19,
+                name: "玄武洞",
+                location: "兵庫県",
+                desc: "天然記念物の洞窟",
+                tags: ["自然", "景色"],
+                url: "./詳細/兵庫/genbudou.html"
+            },
+            {
+                id: 20,
+                name: "鴨川",
+                location: "京都府",
+                desc: "淀川水系の一級河川",
+                tags: ["自然"],
+                url: "./詳細/新しいフォルダー/kamogawa.html"
+            },
+            {
+                id: 21,
+                name: "嵐山",
+                location: "京都府",
+                desc: "史跡と名勝",
+                tags: ["自然", "文化", "景色", "寺"],
+                url: "./詳細/新しいフォルダー/arashiyama.html"
+            },
+            {
+                id: 22,
+                name: "天橋立",
+                location: "京都府",
+                desc: "日本三景の1つ",
+                tags: ["文化", "景色", "自然"],
+                url: "./詳細/新しいフォルダー/amanohasidate.html"
+            },
+            {
+                id: 23,
+                name: "京都タワー",
+                location: "京都府",
+                desc: "",
+                tags: ["景色", "アクティビティ"],
+                url: "./詳細/新しいフォルダー/kyototower.html"
+            },
+            {
+                id: 24,
+                name: "任天堂ミュージアム",
+                location: "京都府",
+                desc: "",
+                tags: ["アクティビティ", "文化"],
+                url: "./詳細/新しいフォルダー/nintendo.html"
+            },
+            {
+                id: 29,
+                name: "USJ",
+                location: "大阪府",
+                desc: "",
+                tags: ["アクティビティ"],
+                url: ""
+            },
+            {
+                id: 30,
+                name: "新世界",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 31,
+                name: "通天閣",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 32,
+                name: "道頓堀",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 33,
+                name: "天王寺動物園",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 34,
+                name: "海遊館",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 35,
+                name: "たこ焼き",
+                location: "大阪府",
+                desc: "",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/takoyaki.html"
+            },
+            {
+                id: 38,
+                name: "住吉大社",
+                location: "大阪府",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 43,
+                name: "東大寺",
+                location: "奈良県",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 44,
+                name: "大仏",
+                location: "奈良県",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 45,
+                name: "平城京",
+                location: "奈良県",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 46,
+                name: "鹿",
+                location: "奈良県",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 47,
+                name: "天理ラーメン",
+                location: "奈良県",
+                desc: "",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/tenriramen.html"
+            },
+            {
+                id: 48,
+                name: "大神神社",
+                location: "奈良県",
+                desc: "",
+                tags: [],
+                url: ""
+            },
+            {
+                id: 49,
+                name: "三輪そうめん",
+                location: "奈良県",
+                desc: "",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/miwasoumen.html"
+            },
+            {
+                id: 50,
+                name: "琵琶湖",
+                location: "滋賀県",
+                desc: "",
+                tags: [],
+                url: "./詳細/滋賀県/biwako.html"
+            },
+            {
+                id: 51,
+                name: "彦根城",
+                location: "滋賀県",
+                desc: "",
+                tags: ["城"],
+                url: "./詳細/滋賀県/hikonejo.html"
+            },
+            {
+                id: 52,
+                name: "近江牛",
+                location: "滋賀県",
+                desc: "",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/oumigyu.html"
+            },
+            {
+                id: 53,
+                name: "白髭神社",
+                location: "滋賀県",
+                desc: "",
+                tags: ["神社"],
+                url: "./詳細/滋賀県/shirahige.html"
+            },
+            {
+                id: 54,
+                name: "鈴鹿サーキット",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/三重県/suzuka.html"
+            },
+            {
+                id: 55,
+                name: "伊勢",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/三重県/isejingu.html"
+            },
+            {
+                id: 56,
+                name: "長嶋スパーランド",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/三重県/nagasupa.html"
+            },
+            {
+                id: 57,
+                name: "松坂牛",
+                location: "三重県",
+                desc: "",
+                tags: ["グルメ"],
+                url: "./詳細/新しいフォルダー/matusakausi.html"
+            },
+            {
+                id: 58,
+                name: "鳥羽",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/三重県/toba.html"
+            },
+            {
+                id: 59,
+                name: "志摩スペイン村",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/三重県/shimasupein.html"
+            },
+            {
+                id: 60,
+                name: "赤福",
+                location: "三重県",
+                desc: "",
+                tags: [],
+                url: "./詳細/新しいフォルダー/akahuku.html"
+            },
+            {
+                id: 61,
+                name: "平等院鳳凰堂",
+                location: "京都府",
+                desc: "",
+                tags: [],
+                url: "./詳細/新しいフォルダー/byoudouin.html"
+            },
+            {
+                id: 62,
+                name: "銀閣寺",
+                location: "京都府",
+                desc: "",
+                tags: [],
+                url: "./詳細/新しいフォルダー/ginkakuji.html"
+            },
+            {
+                id: 63,
+                name: "伏見稲荷大社",
+                location: "京都府",
+                desc: "",
+                tags: ["神社"],
+                url: "./詳細/新しいフォルダー/husimiinari.html"
+            },
+            {
+                id: 64,
+                name: "金閣寺",
+                location: "京都府",
+                desc: "",
+                tags: ["寺"],
+                url: "./詳細/新しいフォルダー/kinkakuji.html"
+            },
+            {
+                id: 65,
+                name: "京都御所",
+                location: "京都府",
+                desc: "",
+                tags: [],
+                url: "./詳細/新しいフォルダー/kyotogosyo.html"
+            },
+            {
+                id: 66,
+                name: "二条城",
+                location: "京都府",
+                desc: "",
+                tags: ["城"],
+                url: "./詳細/新しいフォルダー/nijojo.html"
+            },
+            {
+                id: 67,
+                name: "東寺",
+                location: "京都府",
+                desc: "",
+                tags: ["寺"],
+                url: "./詳細/新しいフォルダー/toji.html"
+            },
+            {
+                id: 68,
+                name: "八坂神社",
+                location: "京都府",
+                desc: "",
+                tags: ["神社", "文化"],
+                url: "./詳細/新しいフォルダー/yasaka.html"
+            },
+            {
+                id: 69,
+                name: "清水寺",
+                location: "京都府",
+                desc: "",
+                tags: ["寺", "文化"],
+                url: "./詳細/新しいフォルダー/kiyomizu.html"
+            }
+        ];
+
+        let selectedTags = new Set();
+
+        const tagButtons = document.querySelectorAll('.tag-btn');
+        const resetBtn = document.getElementById('resetBtn');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const resultGrid = document.getElementById('resultGrid');
+        const resultCountEl = document.getElementById('resultCount');
+
+        // クリックイベント設定
+        tagButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tag = btn.getAttribute('data-tag');
+                
+                if (selectedTags.has(tag)) {
+                    selectedTags.delete(tag);
+                    btn.classList.remove('active');
+                } else {
+                    selectedTags.add(tag);
+                    btn.classList.add('active');
+                }
+                
+                updateView();
+            });
+        });
+
+        // リセットボタン
+        resetBtn.addEventListener('click', () => {
+            selectedTags.clear();
+            tagButtons.forEach(btn => btn.classList.remove('active'));
+            updateView();
+        });
+
+        function updateView() {
+            selectedCountEl.textContent = `選択中: ${selectedTags.size}個のキーワード`;
+            
+            const filtered = destinations.filter(item => {
+                if (selectedTags.size === 0) return true;
+                return Array.from(selectedTags).every(tag => item.tags.includes(tag));
+            });
+
+            resultCountEl.textContent = filtered.length;
+            resultGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                resultGrid.innerHTML = `
+                    <div class="no-result">
+                        <p>条件に一致する旅行先が見つかりませんでした。</p>
+                        <p style="font-size: 0.85rem; margin-top: 5px; color: #888;">キーワードの数を減らして試してみてください。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('a');
+                card.className = 'destination-card';
+                card.href = item.url ? item.url : `detail.html?id=${item.id}`;
+
+                const descText = item.desc && item.desc.trim() !== "" ? item.desc : "見どころ満載の人気観光スポットです。";
+                const locationText = item.location && item.location.trim() !== "" ? item.location : "日本";
+                const validTags = item.tags.filter(t => t && t.trim() !== "");
+
+                card.innerHTML = `
+                    <div class="card-body">
+                        <div class="card-title">${item.name || '名称'}</div>
+                        <div class="card-location">📍 ${locationText}</div>
+                        <div class="card-desc">${descText}</div>
+                        <div class="card-tags">
+                            ${validTags.map(t => `<span class="mini-tag">#${t}</span>`).join('')}
+                        </div>
+                        <div class="card-more">詳細を見る &rarr;</div>
+                    </div>
+                `;
+                resultGrid.appendChild(card);
+            });
+        }
+        updateView();
+    </script>
+</body>
+</html>

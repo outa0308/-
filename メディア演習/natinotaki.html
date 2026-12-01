@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 【変更点 1】 ページタイトル（ブラウザのタブに表示） -->
+  <title>那智の滝｜気分で探す関西旅</title>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 共通ヘッダー：トップ（気分検索）に戻るボタン -->
+  <header class="header">
+    <a href="index.html" class="back-btn">← 気分検索に戻る</a>
+  </header>
+
+  <main class="container">
+ <!-- スポット・観光地名 -->
+      <h1 class="title">那智の滝</h1>
+      
+      <!-- 気分に合わせたキャッチコピー -->
+      <p class="catchphrase">「落差133メートル、圧巻の絶景」</p>
+    </section>
+
+
+
+    <!-- ==========================================
+      【変更点 2】 メイン写真
+      src="..." の中に使いたい画像ファイル名（または画像URL）を指定
+    =========================================== -->
+    <div class="hero-image">
+      <img src="natinotaki.jpg" alt="スポットの風景写真">
+    </div>
+
+    <!-- ==========================================
+      【変更点 3】 スポット概要（気分タグ・都道府県・名前・キャッチコピー）
+    =========================================== -->
+    <section class="spot-header">
+      <div class="tags">
+        <!-- 気分タグ（必要に応じて数を増減してください） -->
+        <span class="tag">#気分キーワード1</span>
+        <span class="tag">#気分キーワード2</span>
+        <!-- 都道府県名・エリア名 -->
+        <span class="location-tag">📍 和歌山県</span>
+      </div>
+      
+          </section>
+
+    <!-- ==========================================
+      【変更点 4】 魅力・紹介本文
+    =========================================== -->
+    <section class="content-section">
+      <h2>スポットの魅力</h2>
+      <p class="description">
+        落差133m、滝壺の水深10mにも及ぶ大滝。神武天皇によって祀られたと古事記に記され、古来より熊野信仰の中心地のひとつとして参拝者を集めてきました。那智原始林に点在する「那智四十八滝」の一の滝として、約1300年前から滝行が行われてきた修業の現場でもあります。
+      </p>
+    </section>
+
+    <!-- ==========================================
+      【変更点 5】 基本情報テーブル
+    =========================================== -->
+    <section class="content-section">
+      <h2>基本情報</h2>
+      <table class="info-table">
+        <tr>
+          <th>住所</th>
+          <td>〒649-5301 和歌山県東牟婁郡那智勝浦町那智山</td>
+        </tr>
+        <tr>
+          <th>アクセス</th>
+          <td>紀伊勝浦駅から熊野御坊南海バス「那智山」行きで約30分、「那智の滝前」下車、徒歩約5分</td>
+        </tr>
+        <tr>
+          <th>営業時間</th>
+          <td>8:00〜16:30（無休）</td>
+        </tr>
+        <tr>
+          <th>おすすめ時期</th>
+          <td>通年</td>
+        </tr>
+      </table>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>© 関西気分旅ガイド</p>
+  </footer>
+
+</body>
+</html>
